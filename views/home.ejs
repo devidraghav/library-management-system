@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIBRA | Library Management</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/script.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">L</div>
+      <div class="brand-text">
+        <h2>LIBRA<span>.</span></h2>
+        <small>LIBRARY MANAGEMENT</small>
+      </div>
+    </div>
+
+    <p class="menu-label">WORKSPACE</p>
+
+    <nav>
+      <a href="/" class="nav-item active">
+        <span class="nav-symbol">▦</span>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="#collection" class="nav-item">
+        <span class="nav-symbol">▤</span>
+        <span>Book Collection</span>
+      </a>
+
+      <a href="#collection" class="nav-item" data-filter-link="Issued">
+        <span class="nav-symbol">◷</span>
+        <span>Issued Books</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-info">
+        <span class="online-dot"></span>
+        System operational
+      </div>
+      <p>LIBRA © 2026</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <span class="breadcrumb">Workspace / Dashboard</span>
+        <h1>Library Dashboard</h1>
+        <p>Manage your collection, all in one place.</p>
+      </div>
+
+      <button type="button" class="primary-btn" id="openModal">
+        <span>＋</span> Add New Book
+      </button>
+    </header>
+
+    <section class="welcome-banner">
+      <div class="banner-content">
+        <span class="eyebrow">YOUR DIGITAL LIBRARY</span>
+        <h2>A world of books,<br>beautifully organized.</h2>
+        <p>Every great collection deserves a great system.</p>
+        <a href="#collection" class="banner-link">
+          Explore collection →
+        </a>
+      </div>
+
+      <div class="banner-art" aria-hidden="true">
+        <div class="art-book book-one"></div>
+        <div class="art-book book-two"></div>
+        <div class="art-book book-three"></div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-top">
+          <span>Total Books</span>
+          <div class="stat-icon purple">▤</div>
+        </div>
+        <h2><%= data.length %></h2>
+        <p>Books in your collection</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span>Available</span>
+          <div class="stat-icon green">✓</div>
+        </div>
+        <h2>
+          <%= data.filter(book => book.bookState === "Available").length %>
+        </h2>
+        <p>Ready to be issued</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span>Issued Books</span>
+          <div class="stat-icon orange">↗</div>
+        </div>
+        <h2>
+          <%= data.filter(book => book.bookState === "Issued").length %>
+        </h2>
+        <p>Currently checked out</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span>Collection Value</span>
+          <div class="stat-icon blue">₹</div>
+        </div>
+        <h2>
+          ₹<%= data.reduce((sum, book) => sum + Number(book.bookPrice), 0).toLocaleString("en-IN") %>
+        </h2>
+        <p>Total estimated book value</p>
+      </div>
+    </section>
+
+    <section class="collection" id="collection">
+      <div class="section-header">
+        <div>
+          <span class="section-label">YOUR LIBRARY</span>
+          <h2>Book Collection</h2>
+          <p>Browse and manage your books.</p>
+        </div>
+
+        <div class="collection-tools">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search books or authors..."
+            aria-label="Search books or authors"
+          >
+
+          <select id="statusFilter" aria-label="Filter books">
+            <option value="All">All Books</option>
+            <option value="Available">Available</option>
+            <option value="Issued">Issued</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="books-grid" id="booksGrid">
+        <% data.forEach((book, index) => { %>
+          <article
+            class="book-card"
+            data-name="<%= book.bookName.toLowerCase() %>"
+            data-author="<%= book.bookAuthor.toLowerCase() %>"
+            data-status="<%= book.bookState %>"
+          >
+            <div class="book-cover cover-<%= index % 5 %>">
+              <span class="cover-decoration">✦</span>
+              <span class="cover-title"><%= book.bookName %></span>
+              <span class="cover-author"><%= book.bookAuthor %></span>
+            </div>
+
+            <div class="book-content">
+              <div class="book-status">
+                <span class="status-badge <%= book.bookState.toLowerCase() %>">
+                  <%= book.bookState %>
+                </span>
+
+                <span class="book-pages">
+                  <%= book.bookPages %> pages
+                </span>
+              </div>
+
+              <h3><%= book.bookName %></h3>
+              <p class="author">by <%= book.bookAuthor %></p>
+
+              <div class="book-divider"></div>
+
+              <div class="book-meta">
+                <span>Book Price</span>
+                <strong>₹<%= Number(book.bookPrice).toLocaleString("en-IN") %></strong>
+              </div>
+
+              <div class="book-actions">
+                <% if (book.bookState === "Available") { %>
+                  <form action="/issue" method="POST">
+                    <input type="hidden" name="id" value="<%= book.id %>">
+                    <button type="submit" class="issue-btn">
+                      Issue Book ↗
+                    </button>
+                  </form>
+                <% } else { %>
+                  <form action="/return" method="POST">
+                    <input type="hidden" name="id" value="<%= book.id %>">
+                    <button type="submit" class="return-btn">
+                      Return Book ↩
+                    </button>
+                  </form>
+                <% } %>
+
+                <form action="/delete" method="POST" class="delete-form">
+                  <input type="hidden" name="id" value="<%= book.id %>">
+                  <button
+                    type="submit"
+                    class="delete-btn"
+                    aria-label="Delete <%= book.bookName %>"
+                  >
+                    ✕
+                  </button>
+                </form>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon">▤</div>
+        <h3>No books found</h3>
+        <p>Try another search or add a new book.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2026 LIBRA. Crafted for better library management.</p>
+      <span>Designed with purpose ✦</span>
+    </footer>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="section-label">EXPAND YOUR COLLECTION</span>
+        <h2 id="modalTitle">Add New Book</h2>
+        <p>Enter the details of your new book.</p>
+      </div>
+
+      <button
+        type="button"
+        id="closeModal"
+        class="close-modal"
+        aria-label="Close modal"
+      >
+        ✕
+      </button>
+    </div>
+
+    <form action="/" method="POST" class="add-form">
+      <div class="form-group">
+        <label for="bookName">Book Title</label>
+        <input
+          type="text"
+          id="bookName"
+          name="bookName"
+          placeholder="e.g. Atomic Habits"
+          maxlength="120"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="bookAuthor">Author Name</label>
+        <input
+          type="text"
+          id="bookAuthor"
+          name="bookAuthor"
+          placeholder="e.g. James Clear"
+          maxlength="100"
+          required
+        >
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bookPages">Total Pages</label>
+          <input
+            type="number"
+            id="bookPages"
+            name="bookPages"
+            placeholder="320"
+            min="1"
+            step="1"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="bookPrice">Price (₹)</label>
+          <input
+            type="number"
+            id="bookPrice"
+            name="bookPrice"
+            placeholder="499"
+            min="0"
+            step="0.01"
+            required
+          >
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" id="cancelModal">
+          Cancel
+        </button>
+
+        <button type="submit" class="primary-btn">
+          ＋ Add to Library
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>
